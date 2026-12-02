@@ -1,0 +1,34 @@
+Atlas Support Handbook
+
+Support hours
+The Atlas support desk is staffed Monday through Friday from 08:00 to 20:00
+Eastern Time. Weekend coverage is limited to Sev-1 incidents. Customers on the
+Enterprise plan receive a dedicated support channel and a named technical
+account manager.
+
+Severity definitions
+Sev-1 means the production service is unavailable for multiple customers, or
+customer data is at risk. Sev-2 means a major feature is degraded with a
+workaround available. Sev-3 covers individual account issues and cosmetic bugs.
+
+Response targets
+The first response target for a Sev-1 incident is 15 minutes, measured from the
+moment the ticket is created. The first response target for Sev-2 is one hour.
+For Sev-3 the target is one business day. These targets apply to Enterprise
+customers; Standard customers receive best-effort coverage during staffed hours.
+
+Escalation
+If a Sev-1 ticket has no owner after 10 minutes, the support lead pages the
+incident commander. If the incident is still uncontained after 60 minutes, the
+support lead notifies the VP of Engineering and the customer success director.
+
+Data residency
+Atlas stores customer content in the region selected at provisioning time. The
+available regions are us-east-1, eu-central-1, and ap-southeast-2. Moving a
+tenant between regions requires a signed change request and a maintenance
+window.
+
+Service credits
+Enterprise customers may request service credits when monthly availability falls
+below 99.9 percent. Credits are calculated against the monthly platform fee and
+must be requested within 30 days of the affected month.
