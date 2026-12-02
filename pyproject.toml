@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: exercises the real embedding model and can be slow",
+]
+
+[tool.coverage.run]
+source = ["rag", "ingest", "query_engine", "app"]
+omit = ["tests/*", ".venv/*"]

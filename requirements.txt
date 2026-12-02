@@ -1,0 +1,33 @@
+# Runtime dependencies -- pinned for reproducible installs (Python 3.11).
+# RAG framework and chunking
+llama-index-core==0.12.9
+
+# Vector store
+chromadb==0.5.23
+
+# Local embeddings
+sentence-transformers==3.3.1
+transformers==4.46.3
+torch==2.5.1
+tokenizers==0.20.3
+safetensors==0.4.5
+huggingface-hub==0.27.1
+numpy==1.26.4
+
+# Token-aware sentence chunking
+tiktoken==0.8.0
+
+# Document parsing
+pypdf==5.1.0
+
+# Hybrid keyword retrieval
+rank-bm25==0.2.2
+
+# API and configuration
+fastapi==0.115.6
+starlette==0.41.3
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+httpx==0.27.2
+pydantic==2.10.4
+python-dotenv==1.0.1
