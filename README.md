@@ -35,19 +35,26 @@ falls back to verbatim, cited excerpts from the retrieved documents.
 ├── app.py                  # FastAPI application and web UI server
 ├── config.py               # Environment-driven settings and validation
 ├── ingest.py               # Idempotent ingestion CLI
-├── query_engine.py         # Hybrid retrieval, citation contract, CLI
+├── query_engine.py         # Engine, answer contract, and CLI
 ├── verify_system.py        # End-to-end smoke test with the real model
 ├── docs/                   # Sample corpus (replace with your documents)
 ├── rag/
 │   ├── bm25.py             # BM25 keyword index
 │   ├── chunking.py         # Sentence-boundary, 512/64 token chunking
+│   ├── citations.py        # Structured parsing and canonical citations
 │   ├── embeddings.py       # Lazy BAAI/bge-small-en-v1.5 wrapper
+│   ├── extractive.py       # Deterministic cited extractive fallback
 │   ├── indexing.py         # ChromaDB persistence and hash-aware sync
 │   ├── llm.py              # Ollama and OpenAI-compatible clients
 │   ├── loader.py           # PDF, Markdown, and TXT parsing
+│   ├── retriever.py        # Hybrid retrieval and reciprocal rank fusion
 │   └── text_utils.py       # Tokenization, sentences, citation helpers
 ├── static/                 # Lightweight vanilla HTML/CSS/JS UI
-├── tests/test_rag.py       # Offline deterministic test suite
+├── tests/                  # Offline deterministic test suite
+│   ├── fixtures/           # Static multi-page PDF fixture
+│   ├── test_api.py
+│   ├── test_ingestion.py
+│   └── test_retrieval.py
 ├── requirements.txt
 └── requirements-dev.txt
 ```
