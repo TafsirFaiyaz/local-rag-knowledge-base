@@ -9,7 +9,6 @@ Usage:
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 import tempfile
 from dataclasses import replace
@@ -34,64 +33,73 @@ def main() -> int:
         print(f"FAIL: docs directory is empty: {docs_dir}")
         return 1
 
-    persist_dir = Path(tempfile.mkdtemp(prefix="rag_verify_"))
-    try:
-        settings = replace(
+    with tempfile.TemporaryDirectory(prefix="rag_verify_") as temp_dir:
+        verify_settings = replace(
             settings,
-            persist_dir=persist_dir,
+            persist_dir=Path(temp_dir),
             collection_name="verify_system",
         )
         embedder = SentenceTransformerEmbedder(
-            settings.embedding_model,
-            device=settings.embedding_device,
-            batch_size=settings.embedding_batch_size,
+            verify_settings.embedding_model,
+            device=verify_settings.embedding_device,
+            batch_size=verify_settings.embedding_batch_size,
         )
-        index = IndexManager(settings, embedder)
+        index = IndexManager(verify_settings, embedder)
 
-        print("== Ingestion ==")
-        report = index.sync()
-        print(report.to_dict())
-        if report.errors:
-            print("FAIL: ingestion errors")
-            return 1
-        if report.indexed_files < 1:
-            print("FAIL: no files indexed")
-            return 1
+        try:
+            print("== Ingestion ==")
+            report = index.sync()
+            print(report.to_dict())
+            if report.errors:
+                print("FAIL: ingestion errors")
+                return 1
+            if report.indexed_files < 1:
+                print("FAIL: no files indexed")
+                return 1
 
-        report2 = index.sync()
-        if report2.indexed_files != 0 or report2.skipped_files != report.scanned_files:
-            print("FAIL: ingestion is not idempotent")
-            print(report2.to_dict())
-            return 1
-        print("Idempotency OK")
+            report2 = index.sync()
+            if (
+                report2.indexed_files != 0
+                or report2.skipped_files != report.scanned_files
+            ):
+                print("FAIL: ingestion is not idempotent")
+                print(report2.to_dict())
+                return 1
+            print("Idempotency OK")
 
-        engine = RAGEngine(settings, embedder=embedder, index=index, enable_llm=False)
+            engine = RAGEngine(
+                verify_settings,
+                embedder=embedder,
+                index=index,
+                enable_llm=False,
+            )
 
-        print("\n== Cited retrieval ==")
-        result = engine.answer(
-            "What chunk size and overlap does the ingestion pipeline use?"
-        )
-        print(result.to_dict())
-        if result.insufficient:
-            print("FAIL: expected a grounded answer")
-            return 1
-        if "[rag_architecture.md, p. 1]" not in result.answer:
-            print("FAIL: expected citation [rag_architecture.md, p. 1]")
-            return 1
+            print("\n== Cited retrieval ==")
+            result = engine.answer(
+                "What chunk size and overlap does the ingestion pipeline use?"
+            )
+            print(result.to_dict())
+            if result.insufficient:
+                print("FAIL: expected a grounded answer")
+                return 1
+            if "[rag_architecture.md, p. 1]" not in result.answer:
+                print("FAIL: expected citation [rag_architecture.md, p. 1]")
+                return 1
 
-        print("\n== Threshold guardrail ==")
-        refusal = engine.answer(
-            "Who won the 2026 World Cup final?", min_similarity=0.99
-        )
-        print(refusal.to_dict())
-        if refusal.answer != INSUFFICIENT_EVIDENCE:
-            print("FAIL: expected insufficient-evidence refusal")
-            return 1
+            print("\n== Threshold guardrail ==")
+            refusal = engine.answer(
+                "Who won the 2026 World Cup final?", min_similarity=0.99
+            )
+            print(refusal.to_dict())
+            if refusal.answer != INSUFFICIENT_EVIDENCE:
+                print("FAIL: expected insufficient-evidence refusal")
+                return 1
 
-        print("\nPASS: verify_system completed successfully")
-        return 0
-    finally:
-        shutil.rmtree(persist_dir, ignore_errors=True)
+            print("\nPASS: verify_system completed successfully")
+            return 0
+        finally:
+            # Chroma locks persisted HNSW files on Windows until stopped.
+            index.close()
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from typing import Any, Sequence
 
 import chromadb
 import numpy as np
+from chromadb.api.shared_system_client import SharedSystemClient
 from chromadb.config import Settings as ChromaSettings
 
 from config import Settings
@@ -136,6 +137,30 @@ class IndexManager:
                 logger.warning("Collection did not exist during reset", exc_info=True)
             self._collection = self._open_collection()
             self._generation += 1
+
+    def close(self) -> None:
+        """Release Chroma file handles.
+
+        Windows keeps persisted HNSW files locked until the Chroma system is
+        stopped, which prevents temporary index directories from being removed.
+        This method is idempotent.
+        """
+        with self._lock:
+            client = getattr(self, "_client", None)
+            if client is None:
+                return
+            system = getattr(client, "_system", None)
+            identifier = getattr(client, "_identifier", None)
+            if system is not None:
+                try:
+                    system.stop()
+                except Exception:
+                    logger.warning(
+                        "Failed to stop Chroma system cleanly", exc_info=True
+                    )
+            if identifier is not None:
+                SharedSystemClient._identifier_to_system.pop(identifier, None)
+            self._client = None
 
     def _fetch_file_states(self) -> dict[str, FileState]:
         result = self._collection.get(include=["metadatas"])

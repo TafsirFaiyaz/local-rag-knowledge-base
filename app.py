@@ -147,6 +147,9 @@ def create_app(
         try:
             yield
         finally:
+            engine = getattr(application.state, "engine", None)
+            if engine is not None:
+                engine.index.close()
             logger.info("RAG app shutting down")
 
     app = FastAPI(
