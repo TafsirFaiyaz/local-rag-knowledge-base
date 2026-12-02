@@ -1,0 +1,2 @@
+# PDFs contain binary streams and byte offsets; never normalize their line endings.
+*.pdf binary
