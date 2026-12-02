@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Private, citation-grounded question answering over your local documents.">
+    <title>Local RAG Knowledge Base</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M18 20h20a8 8 0 0 1 8 8v16H26a8 8 0 0 1-8-8V20Z' fill='%23fff' opacity='.95'/%3E%3Cpath d='M25 28h14M25 34h10' stroke='%232563eb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">LR</span>
+          <div>
+            <h1>Local RAG</h1>
+            <p>Private knowledge, cited answers</p>
+          </div>
+        </div>
+        <div class="status" id="health" title="API status">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <span id="health-text">Connecting…</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Knowledge base</h2>
+              <button id="reindex-button" class="ghost-button" type="button">Reindex</button>
+            </div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span id="doc-count">0</span>
+                <label>Documents</label>
+              </div>
+              <div class="stat">
+                <span id="chunk-count">0</span>
+                <label>Chunks</label>
+              </div>
+            </div>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF, Markdown, or text files">
+              <input id="file-input" type="file" multiple accept=".pdf,.md,.markdown,.txt" hidden>
+              <div class="drop-icon" aria-hidden="true">↑</div>
+              <p><strong>Drop files</strong> or <span class="link">browse</span></p>
+              <small>PDF, Markdown, TXT · up to <span id="max-upload">25</span> MB each</small>
+              <progress id="upload-progress" max="100" value="0" hidden></progress>
+            </div>
+          </section>
+
+          <section class="panel documents-panel">
+            <div class="panel-header">
+              <h2>Indexed files</h2>
+              <span id="model-badge" class="badge">bge-small</span>
+            </div>
+            <ul id="document-list" class="document-list">
+              <li class="empty">No documents indexed yet.</li>
+            </ul>
+          </section>
+
+          <section class="panel guardrails">
+            <h2>Guardrails</h2>
+            <ul>
+              <li><span class="guard-value">0.65</span> minimum cosine similarity</li>
+              <li>Every sentence carries a citation</li>
+              <li>SHA-256 idempotent ingestion</li>
+              <li>Hybrid semantic + BM25 with RRF</li>
+            </ul>
+          </section>
+        </aside>
+
+        <section class="chat-panel" aria-label="Question and answer">
+          <div class="chat-header">
+            <div>
+              <h2>Ask your documents</h2>
+              <p>Answers are grounded exclusively in the indexed corpus.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="use-llm" checked>
+              <span>Use local LLM</span>
+            </label>
+          </div>
+
+          <div id="conversation" class="conversation">
+            <article class="empty-state" id="empty-state">
+              <div class="empty-glyph" aria-hidden="true">⌘</div>
+              <h3>Start with a question</h3>
+              <p>Try “What chunk size and overlap does ingestion use?” or “What does the security policy say about audit log retention?”</p>
+            </article>
+          </div>
+
+          <form id="ask-form" class="composer">
+            <label class="sr-only" for="question">Question</label>
+            <textarea id="question" rows="3" placeholder="Ask a question about your documents…" maxlength="4000" required></textarea>
+            <div class="composer-actions">
+              <label class="select-label">Sources
+                <select id="top-k">
+                  <option value="3">3</option>
+                  <option value="5">5</option>
+                  <option value="6" selected>6</option>
+                  <option value="8">8</option>
+                  <option value="10">10</option>
+                </select>
+              </label>
+              <button id="ask-button" type="submit">
+                <span class="button-label">Ask</span>
+                <span class="spinner" id="ask-spinner" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="hint">Ctrl/⌘ + Enter to send · Every factual sentence ends with [file, p. X]</p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
